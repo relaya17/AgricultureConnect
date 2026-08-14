@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import AuthForm from "@/components/AuthForm";
+import { useCallback, useState } from "react";
+import { Navigate, useLocation } from "react-router-dom";
 import Dashboard from "@/components/Dashboard";
 import GlobalConnect from "@/components/GlobalConnect";
 import FarmManagement from "@/components/FarmManagement";
@@ -16,77 +16,70 @@ import GamificationSystem from "@/components/GamificationSystem";
 import AdvancedAuthForm from "@/components/AdvancedAuthForm";
 import LanguageSelector from "@/components/LanguageSelector";
 import ABTestingDashboard from "@/components/ABTestingDashboard";
-
-type ViewType = "landing" | "auth" | "dashboard" | "analytics" | "gamification" | "ab-testing" | "global" | "farm" | "education" | "chat" | "notifications";
+import { useAuth } from "@/contexts/AuthContext";
+import { PATH_TO_VIEW, VIEW_PATHS } from "@/lib/app-views";
 
 const Index = () => {
-  const [currentView, setCurrentView] = useState<ViewType>("landing");
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const location = useLocation();
+  const { isAuthenticated, completeLogin } = useAuth();
   const [isChatBotOpen, setIsChatBotOpen] = useState(false);
 
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (event.data.type === 'auth-success') {
-        setIsAuthenticated(true);
-        setCurrentView("dashboard");
-      } else if (event.data.type === 'navigate') {
-        setCurrentView(event.data.view);
-      } else if (event.data.type === 'show-landing') {
-        setCurrentView("landing");
-      }
-    };
+  const currentView = PATH_TO_VIEW[location.pathname] ?? "landing";
 
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, []);
+  const handleAuthSuccess = useCallback(
+    (user: Parameters<typeof completeLogin>[0]) => {
+      completeLogin(user);
+    },
+    [completeLogin]
+  );
 
-      // Landing Page
-      if (currentView === "landing") {
-        return (
-          <div className="min-h-screen">
-            {/* Language Selector */}
-            <div className="fixed top-4 left-4 z-50">
-              <LanguageSelector />
-            </div>
-            
-            <HeroSection />
-            <FeaturesSection />
-            <TestimonialsSection />
-            <PricingSection />
-            <AIChatBot isOpen={isChatBotOpen} onToggle={() => setIsChatBotOpen(!isChatBotOpen)} />
-          </div>
-        );
-      }
-
-  // Authentication
-  if (!isAuthenticated) {
-    return <AdvancedAuthForm onAuthSuccess={(user) => {
-      setIsAuthenticated(true);
-      setCurrentView("dashboard");
-    }} />;
+  if (currentView === "landing") {
+    return (
+      <div className="min-h-screen">
+        <div className="fixed top-4 left-4 z-50">
+          <LanguageSelector />
+        </div>
+        <HeroSection />
+        <FeaturesSection />
+        <TestimonialsSection />
+        <PricingSection />
+        <AIChatBot isOpen={isChatBotOpen} onToggle={() => setIsChatBotOpen(!isChatBotOpen)} />
+      </div>
+    );
   }
 
-      // App Views
-      switch (currentView) {
-        case "analytics":
-          return <AnalyticsDashboard />;
-        case "gamification":
-          return <GamificationSystem />;
-        case "ab-testing":
-          return <ABTestingDashboard />;
-        case "global":
-          return <GlobalConnect />;
-        case "farm":
-          return <FarmManagement />;
-        case "education":
-          return <Education />;
-        case "chat":
-          return <ChatSystem />;
-        case "notifications":
-          return <Notifications />;
-        default:
-          return <Dashboard />;
-      }
+  if (currentView === "auth") {
+    if (isAuthenticated) {
+      return <Navigate to={VIEW_PATHS.dashboard} replace />;
+    }
+
+    return <AdvancedAuthForm onAuthSuccess={handleAuthSuccess} />;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to={VIEW_PATHS.auth} replace />;
+  }
+
+  switch (currentView) {
+    case "analytics":
+      return <AnalyticsDashboard />;
+    case "gamification":
+      return <GamificationSystem />;
+    case "ab-testing":
+      return <ABTestingDashboard />;
+    case "global":
+      return <GlobalConnect />;
+    case "farm":
+      return <FarmManagement />;
+    case "education":
+      return <Education />;
+    case "chat":
+      return <ChatSystem />;
+    case "notifications":
+      return <Notifications />;
+    default:
+      return <Dashboard />;
+  }
 };
 
 export default Index;

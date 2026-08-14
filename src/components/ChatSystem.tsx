@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTranslation } from "@/contexts/TranslationContext";
 import { Send, Phone, Video, MoreVertical, Globe, MessageCircle } from "lucide-react";
+import BackToDashboard from "@/components/BackToDashboard";
 
 interface Message {
   id: string;
@@ -273,7 +274,10 @@ const ChatSystem = () => {
         {/* Chat List */}
         <div className="w-80 border-r bg-card">
           <div className="p-4 border-b">
-            <h2 className="text-lg font-semibold">צ'אט</h2>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <h2 className="text-lg font-semibold">צ'אט</h2>
+              <BackToDashboard className="h-8 px-2 text-xs" />
+            </div>
             <div className="flex items-center gap-2 mt-2">
               <Globe className="w-4 h-4" />
               <span className="text-sm text-muted-foreground">תרגום אוטומטי</span>

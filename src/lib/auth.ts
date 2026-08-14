@@ -43,7 +43,9 @@ class AuthService {
     private refreshTimer: number | null = null;
 
     constructor() {
-        this.startTokenRefreshTimer();
+        if (typeof window !== 'undefined') {
+            this.startTokenRefreshTimer();
+        }
     }
 
     // Login with email and password
@@ -52,20 +54,20 @@ class AuthService {
             // Simulate API call - replace with real API
             const response = await this.simulateLogin(credentials);
 
-            if (response.success && response.data) {
-                const { user, tokens } = response.data;
-
-                // Store tokens and user data
-                this.storeTokens(tokens);
-                this.storeUser(user);
-
-                // Start token refresh timer
-                this.startTokenRefreshTimer();
-
-                return { user, tokens };
-            } else {
-                throw new Error('Login failed');
+            if (!response.success) {
+                throw new Error(response.error);
             }
+
+            const { user, tokens } = response.data;
+
+            // Store tokens and user data
+            this.storeTokens(tokens);
+            this.storeUser(user);
+
+            // Start token refresh timer
+            this.startTokenRefreshTimer();
+
+            return { user, tokens };
         } catch (error) {
             console.error('Login error:', error);
             throw error;
@@ -302,7 +304,10 @@ class AuthService {
     }
 
     // Mock API methods - replace with real API calls
-    private async simulateLogin(credentials: LoginCredentials) {
+    private async simulateLogin(credentials: LoginCredentials): Promise<
+        | { success: true; data: { user: User; tokens: AuthTokens } }
+        | { success: false; error: string }
+    > {
         // Simulate network delay
         await new Promise(resolve => setTimeout(resolve, 1000));
 
@@ -332,7 +337,7 @@ class AuthService {
         } else {
             return {
                 success: false,
-                error: 'Invalid email or password'
+                error: 'אימייל או סיסמה שגויים'
             };
         }
     }

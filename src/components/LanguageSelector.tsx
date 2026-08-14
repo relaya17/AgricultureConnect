@@ -35,13 +35,8 @@ const LanguageSelector: React.FC = () => {
   const handleLanguageChange = (newLanguage: Language) => {
     setLanguage(newLanguage);
     setIsOpen(false);
-    
-    // Update document direction and language
     document.documentElement.lang = newLanguage;
     document.documentElement.dir = getLanguageDirection(newLanguage);
-    
-    // Store language preference
-    localStorage.setItem('agriconnect-language', newLanguage);
   };
 
   return (

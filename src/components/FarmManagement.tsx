@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useTranslation } from "@/contexts/TranslationContext";
 import { Plus, Edit, Trash2, TrendingUp, Activity, AlertTriangle } from "lucide-react";
+import BackToDashboard from "@/components/BackToDashboard";
 
 interface Farm {
   id: string;
@@ -141,7 +142,9 @@ const FarmManagement = () => {
             <h1 className="text-3xl font-bold text-primary">🏠 {t('farmManagement')}</h1>
             <p className="text-muted-foreground">{t('farmOverview')}</p>
           </div>
-          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+          <div className="flex items-center gap-2">
+            <BackToDashboard />
+            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <Button>
                 <Plus className="w-4 h-4 mr-2" />
@@ -201,6 +204,7 @@ const FarmManagement = () => {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
       </header>
 

@@ -2,38 +2,66 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { useAppNavigation } from "@/hooks/use-app-navigation";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Dashboard = () => {
+  const { goTo } = useAppNavigation();
+  const { user, logout } = useAuth();
+
   return (
     <div className="min-h-screen bg-background p-4">
       <header className="mb-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h1 className="text-3xl font-bold text-primary">🌾 AgriConnect</h1>
-            <p className="text-muted-foreground">ברוך הבא, דני כהן</p>
+            <p className="text-muted-foreground">ברוך הבא, {user?.name || "חקלאי"}</p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm">⚙️ הגדרות</Button>
-            <Button 
-              variant="outline" 
+          <div className="flex gap-2 flex-wrap">
+            <Button
+              variant="outline"
               size="sm"
-              onClick={() => window.parent.postMessage({type: 'navigate', view: 'notifications'}, '*')}
+              onClick={() => goTo("analytics")}
+            >
+              📊 אנליטיקס
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => goTo("gamification")}
+            >
+              🏆 הישגים
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => goTo("notifications")}
             >
               🔔 התראות
             </Button>
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               size="sm"
-              onClick={() => window.parent.postMessage({type: 'navigate', view: 'chat'}, '*')}
+              onClick={() => goTo("chat")}
             >
               💬 צ'אט
             </Button>
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               size="sm"
-              onClick={() => window.parent.postMessage({type: 'navigate', view: 'global'}, '*')}
+              onClick={() => goTo("global")}
             >
               🌐 Global Connect
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                goTo("landing");
+                await logout();
+              }}
+            >
+              התנתק
             </Button>
           </div>
         </div>
@@ -62,7 +90,7 @@ const Dashboard = () => {
             </div>
             <Button 
               className="w-full mt-4"
-              onClick={() => window.parent.postMessage({type: 'navigate', view: 'farm'}, '*')}
+              onClick={() => goTo("farm")}
             >
               ניהול לולים
             </Button>
@@ -129,7 +157,9 @@ const Dashboard = () => {
                 </div>
               </div>
             </div>
-            <Button className="w-full" variant="outline">גלה עוד חקלאים</Button>
+            <Button className="w-full" variant="outline" onClick={() => goTo("global")}>
+              גלה עוד חקלאים
+            </Button>
           </CardContent>
         </Card>
 
@@ -168,11 +198,11 @@ const Dashboard = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            <div className="p-2 bg-destructive/10 rounded-lg">
+            <div className="p-2 bg-destructive/10 rounded-lg cursor-pointer" onClick={() => goTo("notifications")}>
               <p className="text-sm font-medium text-destructive">טמפרטורה גבוהה בלול B</p>
               <p className="text-xs text-muted-foreground">לפני 15 דקות</p>
             </div>
-            <div className="p-2 bg-accent/10 rounded-lg">
+            <div className="p-2 bg-accent/10 rounded-lg cursor-pointer" onClick={() => goTo("notifications")}>
               <p className="text-sm font-medium">זמן חיסון מתקרב</p>
               <p className="text-xs text-muted-foreground">מחר</p>
             </div>
@@ -187,19 +217,19 @@ const Dashboard = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            <Button variant="ghost" className="w-full justify-start">
+            <Button variant="ghost" className="w-full justify-start" onClick={() => goTo("education")}>
               🐔 טיפוח תרנגולות בחורף
             </Button>
-            <Button variant="ghost" className="w-full justify-start">
+            <Button variant="ghost" className="w-full justify-start" onClick={() => goTo("education")}>
               💉 לוח חיסונים עדכני
             </Button>
-            <Button variant="ghost" className="w-full justify-start">
+            <Button variant="ghost" className="w-full justify-start" onClick={() => goTo("education")}>
               🌡️ בקרת טמפרטורה אופטימלית
             </Button>
             <Button 
               variant="outline" 
               className="w-full mt-4"
-              onClick={() => window.parent.postMessage({type: 'navigate', view: 'education'}, '*')}
+              onClick={() => goTo("education")}
             >
               צפה בכל המאמרים
             </Button>

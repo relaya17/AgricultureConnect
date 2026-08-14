@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import BackToDashboard from "@/components/BackToDashboard";
 
 const GlobalConnect = () => {
   const [selectedCountry, setSelectedCountry] = useState("all");
@@ -73,12 +74,7 @@ const GlobalConnect = () => {
             <h1 className="text-3xl font-bold text-primary">🌍 Global Connect</h1>
             <p className="text-muted-foreground">התחבר לחקלאים מרחבי העולם</p>
           </div>
-          <Button 
-            variant="outline" 
-            onClick={() => window.parent.postMessage({type: 'navigate', view: 'dashboard'}, '*')}
-          >
-            ← חזור לדשבורד
-          </Button>
+          <BackToDashboard />
         </div>
       </header>
 

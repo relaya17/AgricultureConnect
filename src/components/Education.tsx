@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useTranslation } from "@/contexts/TranslationContext";
 import { Search, Play, BookOpen, MessageCircle, Star, Clock, Users } from "lucide-react";
+import BackToDashboard from "@/components/BackToDashboard";
 
 interface Article {
   id: string;
@@ -218,12 +219,7 @@ const Education = () => {
             <h1 className="text-3xl font-bold text-primary">📚 {t('education')}</h1>
             <p className="text-muted-foreground">מרכז הדרכה ולימוד לחקלאים</p>
           </div>
-          <Button 
-            variant="outline" 
-            onClick={() => window.parent.postMessage({type: 'navigate', view: 'dashboard'}, '*')}
-          >
-            ← חזור לדשבורד
-          </Button>
+          <BackToDashboard />
         </div>
       </header>
 

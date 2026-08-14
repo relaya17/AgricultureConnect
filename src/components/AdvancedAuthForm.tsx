@@ -22,6 +22,7 @@ import {
   Send
 } from 'lucide-react';
 import { authService, LoginCredentials, RegisterData, User as AuthUser } from '@/lib/auth';
+import { useAppNavigation } from '@/hooks/use-app-navigation';
 
 interface AdvancedAuthFormProps {
   onAuthSuccess: (user: AuthUser) => void;
@@ -29,6 +30,7 @@ interface AdvancedAuthFormProps {
 }
 
 const AdvancedAuthForm: React.FC<AdvancedAuthFormProps> = ({ onAuthSuccess, onClose }) => {
+  const { goToLanding } = useAppNavigation();
   const [activeTab, setActiveTab] = useState<'login' | 'register' | 'forgot' | 'verify'>('login');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,13 +62,14 @@ const AdvancedAuthForm: React.FC<AdvancedAuthFormProps> = ({ onAuthSuccess, onCl
   // Verify email state
   const [verifyToken, setVerifyToken] = useState('');
 
-  // Check if user is already authenticated
   useEffect(() => {
     const currentUser = authService.getCurrentUser();
     if (currentUser && authService.isAuthenticated()) {
       onAuthSuccess(currentUser);
     }
-  }, [onAuthSuccess]);
+    // Run once on mount so a stable logged-in session is restored without re-triggering login.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,10 +180,21 @@ const AdvancedAuthForm: React.FC<AdvancedAuthFormProps> = ({ onAuthSuccess, onCl
           </div>
           <CardTitle className="text-2xl font-bold text-gray-900">AgriConnect</CardTitle>
           <p className="text-gray-600">התחבר לחשבון שלך או צור חשבון חדש</p>
+          <Button
+            type="button"
+            variant="ghost"
+            className="mt-2 text-emerald-700"
+            onClick={() => {
+              onClose?.();
+              goToLanding();
+            }}
+          >
+            ← חזרה לדף הבית
+          </Button>
         </CardHeader>
 
         <CardContent>
-          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)}>
+          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="login">התחברות</TabsTrigger>
               <TabsTrigger value="register">רישום</TabsTrigger>

@@ -15,22 +15,31 @@ interface TranslationProviderProps {
   children: ReactNode;
 }
 
+const LANGUAGE_STORAGE_KEY = 'agriculture-connect-language';
+const LEGACY_LANGUAGE_STORAGE_KEY = 'agriconnect-language';
+const availableLanguages: Language[] = ['he', 'ar', 'en', 'si', 'ta'];
+
+const getDirection = (lang: Language): 'rtl' | 'ltr' =>
+  lang === 'he' || lang === 'ar' ? 'rtl' : 'ltr';
+
+const applyDocumentLanguage = (lang: Language) => {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = getDirection(lang);
+};
+
 export const TranslationProvider: React.FC<TranslationProviderProps> = ({ children }) => {
-  const [language, setLanguage] = useState<Language>('he');
+  const [language, setLanguage] = useState<Language>(() => {
+    if (typeof window === 'undefined') return 'he';
+    const saved =
+      (localStorage.getItem(LANGUAGE_STORAGE_KEY) as Language | null) ||
+      (localStorage.getItem(LEGACY_LANGUAGE_STORAGE_KEY) as Language | null);
+    return saved && availableLanguages.includes(saved) ? saved : 'he';
+  });
   
-  const availableLanguages: Language[] = ['he', 'ar', 'en', 'si', 'ta'];
-  
-  // Load saved language from localStorage
   useEffect(() => {
-    const savedLanguage = localStorage.getItem('agriculture-connect-language') as Language;
-    if (savedLanguage && availableLanguages.includes(savedLanguage)) {
-      setLanguage(savedLanguage);
-    }
-  }, []);
-  
-  // Save language to localStorage when changed
-  useEffect(() => {
-    localStorage.setItem('agriculture-connect-language', language);
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    localStorage.removeItem(LEGACY_LANGUAGE_STORAGE_KEY);
+    applyDocumentLanguage(language);
   }, [language]);
   
   const t = (key: keyof import('@/lib/translations').Translations): string => {
