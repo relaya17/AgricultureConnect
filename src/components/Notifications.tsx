@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useTranslation } from "@/contexts/TranslationContext";
 import { Bell, AlertTriangle, CheckCircle, Clock, Settings, Volume2, VolumeX } from "lucide-react";
+import BackToDashboard from "@/components/BackToDashboard";
 
 interface Notification {
   id: string;
@@ -191,12 +192,7 @@ const Notifications = () => {
                 סמן הכל כנקרא
               </Button>
             )}
-            <Button 
-              variant="outline" 
-              onClick={() => window.parent.postMessage({type: 'navigate', view: 'dashboard'}, '*')}
-            >
-              ← חזור לדשבורד
-            </Button>
+            <BackToDashboard />
           </div>
         </div>
       </header>

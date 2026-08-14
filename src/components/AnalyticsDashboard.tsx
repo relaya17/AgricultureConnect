@@ -18,6 +18,7 @@ import {
   Activity,
   Zap
 } from 'lucide-react';
+import BackToDashboard from '@/components/BackToDashboard';
 
 interface AnalyticsData {
   revenue: {
@@ -97,6 +98,7 @@ const AnalyticsDashboard: React.FC = () => {
           <p className="text-gray-600 mt-1">מעקב מתקדם אחר ביצועי החווה שלך</p>
         </div>
         <div className="flex items-center gap-2">
+          <BackToDashboard />
           <Badge variant="secondary" className="bg-green-100 text-green-800">
             <Activity className="h-3 w-3 mr-1" />
             Live Data

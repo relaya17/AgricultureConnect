@@ -2,8 +2,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Check, Star, Zap, Crown, Users } from "lucide-react";
+import { useAppNavigation } from "@/hooks/use-app-navigation";
+import { useAuth } from "@/contexts/AuthContext";
 
 const PricingSection = () => {
+  const { goToAuth, goToDashboard } = useAppNavigation();
+  const { isAuthenticated } = useAuth();
+  const startApp = () => (isAuthenticated ? goToDashboard() : goToAuth());
   const plans = [
     {
       name: "מתחיל",
@@ -141,6 +146,7 @@ const PricingSection = () => {
                         : 'bg-gray-900 hover:bg-gray-800 text-white'
                     }`}
                     size="lg"
+                    onClick={startApp}
                   >
                     {plan.price === "0" ? "התחל בחינם" : "התחל עכשיו"}
                   </Button>
@@ -184,10 +190,18 @@ const PricingSection = () => {
               צור קשר עם המומחים שלנו ונעזור לך לבחור את התוכנית המושלמת
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="px-8 py-3 bg-white text-emerald-600 font-semibold rounded-lg hover:bg-emerald-50 transition-colors">
+              <button
+                type="button"
+                onClick={startApp}
+                className="px-8 py-3 bg-white text-emerald-600 font-semibold rounded-lg hover:bg-emerald-50 transition-colors"
+              >
                 צור קשר עם מומחה
               </button>
-              <button className="px-8 py-3 border-2 border-white text-white font-semibold rounded-lg hover:bg-white hover:text-emerald-600 transition-colors">
+              <button
+                type="button"
+                onClick={startApp}
+                className="px-8 py-3 border-2 border-white text-white font-semibold rounded-lg hover:bg-white hover:text-emerald-600 transition-colors"
+              >
                 צפה בדמו חינם
               </button>
             </div>

@@ -2,17 +2,23 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Play, Star, Users, TrendingUp, Globe } from "lucide-react";
+import { ArrowRight, Play, Star, Users, TrendingUp, Globe, Loader2 } from "lucide-react";
+import { useAppNavigation } from "@/hooks/use-app-navigation";
+import { useAuth } from "@/contexts/AuthContext";
+import { authService } from "@/lib/auth";
+
+const stats = [
+  { number: "50,000+", label: "חקלאים פעילים", icon: Users },
+  { number: "150+", label: "מדינות", icon: Globe },
+  { number: "98%", label: "שיעור הצלחה", icon: TrendingUp },
+  { number: "4.9/5", label: "דירוג לקוחות", icon: Star }
+];
 
 const HeroSection = () => {
   const [currentStat, setCurrentStat] = useState(0);
-  
-  const stats = [
-    { number: "50,000+", label: "חקלאים פעילים", icon: Users },
-    { number: "150+", label: "מדינות", icon: Globe },
-    { number: "98%", label: "שיעור הצלחה", icon: TrendingUp },
-    { number: "4.9/5", label: "דירוג לקוחות", icon: Star }
-  ];
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
+  const { goToAuth, goToDashboard } = useAppNavigation();
+  const { isAuthenticated, completeLogin } = useAuth();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -62,8 +68,9 @@ const HeroSection = () => {
           <Button 
             size="lg" 
             className="px-8 py-4 text-lg bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white shadow-2xl hover:shadow-emerald-500/25 transition-all duration-300 transform hover:scale-105"
+            onClick={() => (isAuthenticated ? goToDashboard() : goToAuth())}
           >
-            התחל עכשיו בחינם
+            {isAuthenticated ? "עבור לדשבורד" : "התחל עכשיו בחינם"}
             <ArrowRight className="ml-2 w-5 h-5" />
           </Button>
           
@@ -71,8 +78,33 @@ const HeroSection = () => {
             variant="outline" 
             size="lg"
             className="px-8 py-4 text-lg border-2 border-emerald-300 text-emerald-700 hover:bg-emerald-50 transition-all duration-300"
+            disabled={isDemoLoading}
+            onClick={async () => {
+              if (isAuthenticated) {
+                goToDashboard();
+                return;
+              }
+
+              setIsDemoLoading(true);
+              try {
+                const { user } = await authService.login({
+                  email: "demo@agriconnect.com",
+                  password: "demo123",
+                });
+                completeLogin(user);
+                goToDashboard();
+              } catch {
+                goToAuth();
+              } finally {
+                setIsDemoLoading(false);
+              }
+            }}
           >
-            <Play className="mr-2 w-5 h-5" />
+            {isDemoLoading ? (
+              <Loader2 className="mr-2 w-5 h-5 animate-spin" />
+            ) : (
+              <Play className="mr-2 w-5 h-5" />
+            )}
             צפה בדמו
           </Button>
         </div>

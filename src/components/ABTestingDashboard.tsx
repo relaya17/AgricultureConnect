@@ -18,6 +18,7 @@ import {
   Activity
 } from 'lucide-react';
 import { abTestingService, ABTest } from '@/lib/abTesting';
+import BackToDashboard from '@/components/BackToDashboard';
 
 const ABTestingDashboard: React.FC = () => {
   const [activeTests, setActiveTests] = useState<ABTest[]>([]);
@@ -89,6 +90,7 @@ const ABTestingDashboard: React.FC = () => {
           <p className="text-gray-600 mt-1">ניהול וניתוח מבחני A/B</p>
         </div>
         <div className="flex items-center gap-2">
+          <BackToDashboard />
           <Badge variant="secondary" className="bg-purple-100 text-purple-800">
             <Activity className="h-3 w-3 mr-1" />
             {activeTests.length} מבחנים פעילים
